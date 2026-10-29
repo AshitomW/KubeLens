@@ -17,7 +17,8 @@ const (
 	CLIHTTPRequestFailed     = "request to KubeLens API server %s failed: %w"
 	CLIHTTPUnexpectedStatus  = "KubeLens API server returned HTTP %d: %s"
 	CLIHTTPDecodeFailed      = "unable to decode KubeLens API response: %w"
-	CLIInvalidDuration       = "invalid --since duration %q: %w"
+	CLIInvalidDuration       = "invalid --since duration %q: %v"
 	CLIMissingArgs           = "missing required argument: %s"
 	CLICompletionShellErr    = "unsupported shell %q: expected bash, zsh, or fish"
 )
+

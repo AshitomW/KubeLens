@@ -14,3 +14,4 @@ const (
 	StorageTxBeginFailed         = "unable to begin database transaction: %w"
 	StorageTxCommitFailed        = "unable to commit database transaction: %w"
 )
+

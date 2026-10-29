@@ -31,3 +31,4 @@ const (
 	K8sHintInspectContexts   = "Run `kubelens config contexts` to inspect available contexts."
 	K8sHintDebugDiagnostics  = "Run with `--debug` for detailed diagnostics."
 )
+

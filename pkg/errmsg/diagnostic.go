@@ -9,3 +9,4 @@ const (
 	DiagInvalidTargetKind  = "unsupported target kind %q"
 	DiagCollectorNotReady  = "cluster snapshot collector is not ready"
 )
+

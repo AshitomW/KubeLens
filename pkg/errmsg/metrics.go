@@ -12,3 +12,4 @@ const (
 	PrometheusUnexpectedStatus     = "Prometheus returned HTTP %d."
 	PrometheusInvalidResponse      = "unable to decode Prometheus response: %s"
 )
+

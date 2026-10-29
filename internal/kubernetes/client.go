@@ -11,7 +11,7 @@ import (
 	"k8s.io/client-go/tools/clientcmd"
 	metricsv "k8s.io/metrics/pkg/client/clientset/versioned"
 
-	"github.com/kubelens/kubelens/pkg/errmsg"
+	"github.com/AshitomW/KubeLens/pkg/errmsg"
 )
 
 // ContextInfo summarizes an available kubeconfig context without exposing credentials.

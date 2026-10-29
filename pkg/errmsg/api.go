@@ -18,3 +18,4 @@ const (
 	APIStatusUpdateFailed      = "unable to update investigation status"
 	APISnapshotUnavailable     = "cluster snapshot is currently unavailable"
 )
+
