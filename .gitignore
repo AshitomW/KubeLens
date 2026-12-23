@@ -21,6 +21,7 @@ web/.next/
 web/out/
 web/coverage/
 web/*.tsbuildinfo
+web/next-env.d.ts
 
 # Environment & local overrides
 .env
@@ -33,3 +34,4 @@ web/*.tsbuildinfo
 .vscode/
 *.swp
 *.swo
+
