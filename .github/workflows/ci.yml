@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  go-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+      - name: Verify Go modules
+        run: go mod verify
+      - name: Vet
+        run: go vet ./...
+      - name: Test with race detector
+        run: go test -race ./...
+      - name: Build CLI and server binary
+        run: make build
+
+  web-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install dependencies (scripts disabled)
+        run: npm ci --ignore-scripts
+      - name: Security audit
+        run: npm audit --audit-level=moderate
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Unit tests
+        run: npm test
+      - name: Production build
+        run: npm run build
+
+  rbac-safety-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enforce read-only ClusterRole and zero Secret access
+        run: |
+          ROLE="charts/kubelens/templates/clusterrole.yaml"
+          if grep -E "^\s*-\s*secrets\b" "$ROLE"; then
+            echo "FAIL: ClusterRole must never grant access to secrets"
+            exit 1
+          fi
+          if grep -E '"?(create|update|patch|delete|deletecollection)"?' "$ROLE"; then
+            echo "FAIL: ClusterRole must be strictly read-only"
+            exit 1
+          fi
+          echo "PASS: ClusterRole is strictly read-only with no secret access."
+

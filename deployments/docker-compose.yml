@@ -1,0 +1,32 @@
+services:
+  kubelens-api:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      target: backend
+    ports:
+      - "8080:8080"
+    volumes:
+      - "${KUBECONFIG:-${HOME}/.kube/config}:/kube/config:ro"
+      - kubelens-data:/data
+    environment:
+      - KUBECONFIG=/kube/config
+    command: ["serve", "--addr", ":8080", "--db", "/data/kubelens.db", "--kubeconfig", "/kube/config"]
+    restart: unless-stopped
+
+  kubelens-web:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      target: web
+    ports:
+      - "3000:3000"
+    environment:
+      - KUBELENS_API_URL=http://kubelens-api:8080
+    depends_on:
+      - kubelens-api
+    restart: unless-stopped
+
+volumes:
+  kubelens-data:
+
