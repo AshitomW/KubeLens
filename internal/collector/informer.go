@@ -12,7 +12,6 @@ import (
 	"k8s.io/apimachinery/pkg/labels"
 	"k8s.io/client-go/informers"
 	"k8s.io/client-go/kubernetes"
-	"k8s.io/client-go/tools/cache"
 
 	"github.com/AshitomW/KubeLens/internal/metrics"
 	"github.com/AshitomW/KubeLens/pkg/diagnostic"
@@ -250,9 +249,6 @@ func (m *InformerManager) Stop() {
 		m.stopCh = nil
 	}
 }
-
-// Ensure cache import stays referenced if extended with event handlers.
-var _ cache.ResourceEventHandlerFuncs
 
 func derefNodes(f informers.SharedInformerFactory, sel labels.Selector) []corev1.Node {
 	list, err := f.Core().V1().Nodes().Lister().List(sel)
