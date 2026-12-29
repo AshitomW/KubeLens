@@ -12,7 +12,11 @@ import (
 // It never invents dependency edges.
 func Build(snap *diagnostic.ClusterSnapshot, namespace, kindFilter string) diagnostic.TopologyGraph {
 	if snap == nil {
-		return diagnostic.TopologyGraph{Namespace: namespace}
+		return diagnostic.TopologyGraph{
+			Namespace: namespace,
+			Nodes:     []diagnostic.TopologyNode{},
+			Edges:     []diagnostic.TopologyEdge{},
+		}
 	}
 	if namespace == "" {
 		namespace = "all"
@@ -189,8 +193,8 @@ func Build(snap *diagnostic.ClusterSnapshot, namespace, kindFilter string) diagn
 	}
 
 	// Prune nodes when a kind filter is specified, keeping only matching nodes and direct neighbors.
-	var nodes []diagnostic.TopologyNode
-	var edges []diagnostic.TopologyEdge
+	nodes := make([]diagnostic.TopologyNode, 0)
+	edges := make([]diagnostic.TopologyEdge, 0)
 	if normKind == "" {
 		for _, n := range nodesByID {
 			nodes = append(nodes, n)

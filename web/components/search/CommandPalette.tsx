@@ -88,10 +88,10 @@ export function CommandPalette() {
 
           {result && (
             <>
-              {result.resources.length > 0 && (
+              {(result.resources ?? []).length > 0 && (
                 <div>
                   <div className="px-2 py-1 text-[11px] uppercase tracking-wider text-[var(--text-muted)]">Resources</div>
-                  {result.resources.map((r, i) => (
+                  {(result.resources ?? []).map((r, i) => (
                     <button
                       key={`${r.kind}-${r.namespace}-${r.name}-${i}`}
                       type="button"
@@ -107,10 +107,10 @@ export function CommandPalette() {
                 </div>
               )}
 
-              {result.investigations.length > 0 && (
+              {(result.investigations ?? []).length > 0 && (
                 <div>
                   <div className="px-2 py-1 text-[11px] uppercase tracking-wider text-[var(--text-muted)]">Investigations</div>
-                  {result.investigations.map((inv) => (
+                  {(result.investigations ?? []).map((inv) => (
                     <button
                       key={inv.id}
                       type="button"
@@ -125,10 +125,10 @@ export function CommandPalette() {
                 </div>
               )}
 
-              {result.events.length > 0 && (
+              {(result.events ?? []).length > 0 && (
                 <div>
                   <div className="px-2 py-1 text-[11px] uppercase tracking-wider text-[var(--text-muted)]">Events</div>
-                  {result.events.map((ev) => (
+                  {(result.events ?? []).map((ev) => (
                     <button
                       key={ev.id}
                       type="button"
@@ -143,7 +143,7 @@ export function CommandPalette() {
                 </div>
               )}
 
-              {result.resources.length === 0 && result.investigations.length === 0 && result.events.length === 0 && !loading && (
+              {(result.resources ?? []).length === 0 && (result.investigations ?? []).length === 0 && (result.events ?? []).length === 0 && !loading && (
                 <p className="px-2 py-6 text-center text-xs text-[var(--text-muted)]">
                   No matching resources, investigations, or events.
                 </p>

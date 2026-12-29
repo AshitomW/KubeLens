@@ -2,6 +2,7 @@ package rules_test
 
 import (
 	"context"
+	"encoding/json"
 	"strings"
 	"testing"
 	"time"
@@ -200,5 +201,21 @@ func TestEngine_HealthyWorkloadNoFalsePositives(t *testing.T) {
 	}
 	if !strings.Contains(inv.Assessment.Statement, "does not guarantee") {
 		t.Fatalf("expected honest non-guarantee message, got %q", inv.Assessment.Statement)
+	}
+
+	// Ensure empty investigation slices always marshal as [] rather than null.
+	b, err := json.Marshal(inv)
+	if err != nil {
+		t.Fatalf("json.Marshal failed: %v", err)
+	}
+	var raw map[string]json.RawMessage
+	if err := json.Unmarshal(b, &raw); err != nil {
+		t.Fatalf("json.Unmarshal failed: %v", err)
+	}
+	for _, field := range []string{"findings", "evidence", "timeline", "relatedResources", "recommendedChecks"} {
+		val := strings.TrimSpace(string(raw[field]))
+		if val == "null" || val == "" {
+			t.Errorf("healthy investigation field %q serialized as %q, want JSON array []", field, val)
+		}
 	}
 }

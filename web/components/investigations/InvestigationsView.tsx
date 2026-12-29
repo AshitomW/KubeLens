@@ -200,7 +200,7 @@ export function InvestigationsView() {
                   <td className="px-3 py-2">
                     <InvestigationStatusBadge status={inv.status} />
                   </td>
-                  <td className="px-3 py-2 font-mono text-xs tabular-nums text-[var(--text-secondary)]">{inv.evidence.length}</td>
+                  <td className="px-3 py-2 font-mono text-xs tabular-nums text-[var(--text-secondary)]">{(inv.evidence ?? []).length}</td>
                   <td className="px-3 py-2 font-mono text-xs tabular-nums text-[var(--text-muted)]">{formatRelativeTime(inv.updatedAt)}</td>
                 </tr>
               ))}

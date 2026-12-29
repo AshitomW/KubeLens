@@ -164,3 +164,35 @@ func TestServer_EndpointsAndStatusTransition(t *testing.T) {
 	}
 }
 
+func TestServer_EmptySlicesSerializeAsJSONArrays(t *testing.T) {
+	srv, _ := newTestServer(t)
+
+	cases := []struct {
+		path   string
+		fields []string
+	}{
+		{"/api/v1/overview?namespace=empty-ns", []string{"workloads", "activeInvestigations", "recentActivity"}},
+		{"/api/v1/investigations?namespace=empty-ns", []string{"items"}},
+		{"/api/v1/events?namespace=empty-ns", []string{"items"}},
+		{"/api/v1/topology?namespace=empty-ns", []string{"nodes", "edges"}},
+	}
+
+	for _, tc := range cases {
+		rec := httptest.NewRecorder()
+		srv.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, tc.path, nil))
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%s returned status %d: %s", tc.path, rec.Code, rec.Body.String())
+		}
+		var raw map[string]json.RawMessage
+		if err := json.Unmarshal(rec.Body.Bytes(), &raw); err != nil {
+			t.Fatalf("%s decode failed: %v", tc.path, err)
+		}
+		for _, field := range tc.fields {
+			val := strings.TrimSpace(string(raw[field]))
+			if val == "null" || val == "" {
+				t.Errorf("%s field %q serialized as %q, want JSON array []", tc.path, field, val)
+			}
+		}
+	}
+}
+

@@ -4,7 +4,9 @@ import { resourceHref } from "@/lib/format";
 import { HealthBadge } from "@/components/shared/StatusBadge";
 
 export function TopologyTableView({ graph }: { graph: TopologyGraph }) {
-  const nodeMap = new Map(graph.nodes.map((n) => [n.id, n]));
+  const nodes = graph.nodes ?? [];
+  const edges = graph.edges ?? [];
+  const nodeMap = new Map(nodes.map((n) => [n.id, n]));
   return (
     <div className="overflow-x-auto rounded border bg-[var(--bg-surface)]">
       <table className="w-full text-xs">
@@ -18,7 +20,7 @@ export function TopologyTableView({ graph }: { graph: TopologyGraph }) {
           </tr>
         </thead>
         <tbody className="divide-y">
-          {graph.edges.map((e) => {
+          {edges.map((e) => {
             const src = nodeMap.get(e.source);
             const dst = nodeMap.get(e.target);
             return (

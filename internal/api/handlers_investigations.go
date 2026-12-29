@@ -42,6 +42,9 @@ func (s *Server) handleListInvestigations(w http.ResponseWriter, r *http.Request
 		items, _ = s.engine.InvestigateAll(r.Context(), filtered)
 	}
 
+	if items == nil {
+		items = []diagnostic.Investigation{}
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"items":         items,
 		"metricsStatus": snap.MetricsStatus,

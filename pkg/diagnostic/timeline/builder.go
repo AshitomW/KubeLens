@@ -16,7 +16,7 @@ func Build(
 	evidence []diagnostic.EvidenceRef,
 	window diagnostic.CorrelationWindow,
 ) []diagnostic.TimelineEvent {
-	var out []diagnostic.TimelineEvent
+	out := make([]diagnostic.TimelineEvent, 0)
 	seen := make(map[string]struct{})
 
 	add := func(ev diagnostic.TimelineEvent) {

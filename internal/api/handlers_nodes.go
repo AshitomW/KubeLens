@@ -16,8 +16,12 @@ func (s *Server) handleListNodes(w http.ResponseWriter, _ *http.Request) {
 		writeError(w, http.StatusServiceUnavailable, "snapshot_unavailable", errmsg.APISnapshotUnavailable, "")
 		return
 	}
+	nodes := snap.Nodes
+	if nodes == nil {
+		nodes = []diagnostic.NodeInfo{}
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"items":         snap.Nodes,
+		"items":         nodes,
 		"metricsStatus": snap.MetricsStatus,
 		"freshness":     snap.Freshness,
 	})

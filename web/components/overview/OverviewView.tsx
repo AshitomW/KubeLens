@@ -41,6 +41,10 @@ export function OverviewView() {
     };
   }, [load, lastRefreshTick]);
 
+  const workloads = data?.workloads ?? [];
+  const activeInvestigations = data?.activeInvestigations ?? [];
+  const recentActivity = data?.recentActivity ?? [];
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -82,7 +86,7 @@ export function OverviewView() {
                   View all
                 </Link>
               </div>
-              {data.workloads.length === 0 ? (
+              {workloads.length === 0 ? (
                 <EmptyNotice
                   title="No workloads found"
                   description="No Deployments, StatefulSets, or DaemonSets were observed in the selected scope."
@@ -101,7 +105,7 @@ export function OverviewView() {
                       </tr>
                     </thead>
                     <tbody className="divide-y">
-                      {data.workloads.slice(0, 12).map((w) => (
+                      {workloads.slice(0, 12).map((w) => (
                         <tr key={`${w.namespace}-${w.kind}-${w.name}`} className="hover:bg-[var(--bg-hover)]">
                           <td className="px-3 py-2 font-mono text-xs text-[var(--text-secondary)]">{w.namespace}</td>
                           <td className="px-3 py-2">
@@ -138,14 +142,14 @@ export function OverviewView() {
                   View all
                 </Link>
               </div>
-              {data.activeInvestigations.length === 0 ? (
+              {activeInvestigations.length === 0 ? (
                 <EmptyNotice
                   title="No active findings"
                   description="No diagnostic rules matched in the selected scope and time window. This does not guarantee the cluster is error-free."
                 />
               ) : (
                 <div className="rounded border bg-[var(--bg-surface)] divide-y">
-                  {data.activeInvestigations.slice(0, 8).map((inv) => (
+                  {activeInvestigations.slice(0, 8).map((inv) => (
                     <Link
                       key={inv.id}
                       href={`/investigations/${encodeURIComponent(inv.id)}`}
@@ -174,11 +178,11 @@ export function OverviewView() {
                 Event explorer
               </Link>
             </div>
-            {data.recentActivity.length === 0 ? (
+            {recentActivity.length === 0 ? (
               <EmptyNotice title="No recent events" description="No Kubernetes events were observed within the current window." />
             ) : (
               <div className="rounded border bg-[var(--bg-surface)] divide-y">
-                {data.recentActivity.slice(0, 10).map((ev) => (
+                {recentActivity.slice(0, 10).map((ev) => (
                   <div key={ev.id} className="px-3.5 py-2 flex flex-wrap items-baseline gap-3 text-xs">
                     <span className="font-mono tabular-nums text-[var(--text-muted)] shrink-0">
                       {formatTimeClock(ev.lastTimestamp)}

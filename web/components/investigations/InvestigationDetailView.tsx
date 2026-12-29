@@ -44,6 +44,12 @@ export function InvestigationDetailView({ id, initialData }: { id: string; initi
   if (error && !inv) return <ErrorNotice message={VIEW_ERRORS.INVESTIGATION_DETAIL_LOAD_FAILED} detail={error} onRetry={() => void load()} />;
   if (!inv) return null;
 
+  const findings = inv.findings ?? [];
+  const evidence = inv.evidence ?? [];
+  const timeline = inv.timeline ?? [];
+  const relatedResources = inv.relatedResources ?? [];
+  const recommendedChecks = inv.recommendedChecks ?? [];
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -64,7 +70,7 @@ export function InvestigationDetailView({ id, initialData }: { id: string; initi
               {inv.target.namespace ? `${inv.target.namespace} / ` : ""}{inv.target.kind} / {inv.target.name}
             </Link>
             <span className="text-[var(--text-muted)]">
-              {" "}· First detected {formatTimeClock(inv.detectedAt)} · Updated {formatTimeClock(inv.updatedAt)} · {inv.evidence.length} supporting signal(s)
+              {" "}· First detected {formatTimeClock(inv.detectedAt)} · Updated {formatTimeClock(inv.updatedAt)} · {evidence.length} supporting signal(s)
             </span>
           </div>
         </div>
@@ -95,11 +101,11 @@ export function InvestigationDetailView({ id, initialData }: { id: string; initi
           {/* Deterministic Findings */}
           <section className="space-y-2.5">
             <h2 className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Findings</h2>
-            {inv.findings.length === 0 ? (
+            {findings.length === 0 ? (
               <p className="text-xs text-[var(--text-secondary)]">No findings detected in the selected scope and time window.</p>
             ) : (
               <div className="space-y-2.5">
-                {inv.findings.map((f, idx) => (
+                {findings.map((f, idx) => (
                   <div key={`${f.ruleId}-${idx}`} className="rounded border bg-[var(--bg-surface)] p-3.5 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <SeverityBadge severity={f.severity} />
@@ -129,10 +135,10 @@ export function InvestigationDetailView({ id, initialData }: { id: string; initi
               </span>
             </div>
             <div className="rounded border bg-[var(--bg-surface)] divide-y">
-              {inv.timeline.length === 0 ? (
+              {timeline.length === 0 ? (
                 <p className="p-3.5 text-xs text-[var(--text-muted)]">No timeline entries within the correlation window.</p>
               ) : (
-                inv.timeline.map((ev, idx) => (
+                timeline.map((ev, idx) => (
                   <div key={`${ev.timestamp}-${idx}`} className="px-3.5 py-2.5 flex items-baseline gap-3 text-xs">
                     <span className="font-mono tabular-nums text-[var(--text-muted)] shrink-0">{formatTimeClock(ev.timestamp)}</span>
                     <span className="font-mono text-[11px] text-[var(--text-secondary)] shrink-0">{ev.kind}</span>
@@ -147,7 +153,7 @@ export function InvestigationDetailView({ id, initialData }: { id: string; initi
           <section className="rounded border bg-[var(--bg-surface)] p-4 space-y-2">
             <h2 className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Recommended Checks (Read-Only)</h2>
             <ol className="list-decimal pl-5 space-y-1 text-xs text-[var(--text-primary)]">
-              {inv.recommendedChecks.map((check, i) => (
+              {recommendedChecks.map((check, i) => (
                 <li key={i}>{check}</li>
               ))}
             </ol>
@@ -174,7 +180,7 @@ export function InvestigationDetailView({ id, initialData }: { id: string; initi
           <section className="rounded border bg-[var(--bg-surface)] p-4 space-y-2">
             <h2 className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Related Resources</h2>
             <ul className="space-y-1.5">
-              {inv.relatedResources.map((r, i) => (
+              {relatedResources.map((r, i) => (
                 <li key={`${r.kind}-${r.namespace}-${r.name}-${i}`} className="text-xs font-mono">
                   <Link href={resourceHref(r.kind, r.name, r.namespace)} className="text-blue-400 hover:text-blue-300">
                     {r.kind}/{r.name}

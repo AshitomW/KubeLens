@@ -79,6 +79,12 @@ func (e *Engine) BuildOverview(_ context.Context, snap *ClusterSnapshot, investi
 	if len(recent) > 25 {
 		recent = recent[:25]
 	}
+	if investigations == nil {
+		investigations = []Investigation{}
+	}
+	if recent == nil {
+		recent = []EventInfo{}
+	}
 
 	return ClusterOverview{
 		Cluster:              snap.ClusterName,

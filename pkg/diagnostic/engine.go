@@ -40,7 +40,7 @@ func NewEngine(registry *Registry, window time.Duration, tb TimelineBuilderFunc)
 }
 
 func defaultTimelineBuilder(_ ScopeContext, evidence []EvidenceRef, window CorrelationWindow) []TimelineEvent {
-	var out []TimelineEvent
+	out := make([]TimelineEvent, 0)
 	for _, e := range evidence {
 		if !e.Timestamp.IsZero() && (window.Start.IsZero() || !e.Timestamp.Before(window.Start)) {
 			out = append(out, TimelineEvent{
@@ -68,8 +68,8 @@ func (e *Engine) InvestigateTarget(ctx context.Context, snap *ClusterSnapshot, t
 		return nil, fmt.Errorf(errmsg.DiagTargetNotFound, target.Kind, target.Name, target.Namespace)
 	}
 
-	var allFindings []Finding
-	var allEvidence []EvidenceRef
+	allFindings := make([]Finding, 0)
+	allEvidence := make([]EvidenceRef, 0)
 	for _, rule := range e.registry.Rules() {
 		f, ev := rule.Evaluate(ctx, snap, scope)
 		allFindings = append(allFindings, f...)
@@ -106,6 +106,9 @@ func (e *Engine) InvestigateTarget(ctx context.Context, snap *ClusterSnapshot, t
 		End:   refTime,
 	}
 	tl := e.timelineBuilder(scope, evidence, window)
+	if tl == nil {
+		tl = []TimelineEvent{}
+	}
 
 	sev := SeverityInfo
 	if len(allFindings) > 0 {
@@ -134,9 +137,15 @@ func (e *Engine) InvestigateTarget(ctx context.Context, snap *ClusterSnapshot, t
 	}
 
 	related := collectRelatedResources(scope)
+	if related == nil {
+		related = []ResourceRef{}
+	}
 	title, summary := synthesizeSummary(*scope.Target, allFindings, scope.Workload, snap.MetricsStatus)
 	assessment := synthesizeAssessment(allFindings, evidence, snap.MetricsStatus)
 	checks := synthesizeRecommendedChecks(allFindings)
+	if checks == nil {
+		checks = []string{}
+	}
 	fp := computeFingerprint(snap.ClusterName, *scope.Target, allFindings)
 
 	return &Investigation{
@@ -191,7 +200,7 @@ func (e *Engine) InvestigateAll(ctx context.Context, snap *ClusterSnapshot) ([]I
 		}
 	}
 
-	var results []Investigation
+	results := make([]Investigation, 0)
 	for _, t := range targets {
 		inv, err := e.InvestigateTarget(ctx, snap, t)
 		if err != nil {

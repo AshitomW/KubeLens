@@ -65,10 +65,13 @@ export function TopologyView() {
     };
   }, [load, lastRefreshTick]);
 
+  const graphNodes = useMemo(() => graph?.nodes ?? [], [graph]);
+  const graphEdges = useMemo(() => graph?.edges ?? [], [graph]);
+
   const { flowNodes, flowEdges } = useMemo(() => {
     if (!graph) return { flowNodes: [] as Node[], flowEdges: [] as Edge[] };
     const colCounts = new Map<number, number>();
-    const nodes: Node[] = graph.nodes.map((n) => {
+    const nodes: Node[] = graphNodes.map((n) => {
       const col = KIND_COLUMN[n.resource.kind] ?? 2;
       const row = colCounts.get(col) ?? 0;
       colCounts.set(col, row + 1);
@@ -90,7 +93,7 @@ export function TopologyView() {
       };
     });
 
-    const edges: Edge[] = graph.edges.map((e) => {
+    const edges: Edge[] = graphEdges.map((e) => {
       const highlighted = selectedNode && (e.source === selectedNode.id || e.target === selectedNode.id);
       return {
         id: e.id,
@@ -103,12 +106,12 @@ export function TopologyView() {
     });
 
     return { flowNodes: nodes, flowEdges: edges };
-  }, [graph, selectedNode]);
+  }, [graph, graphNodes, graphEdges, selectedNode]);
 
   const relatedEdges = useMemo(() => {
     if (!graph || !selectedNode) return [];
-    return graph.edges.filter((e) => e.source === selectedNode.id || e.target === selectedNode.id);
-  }, [graph, selectedNode]);
+    return graphEdges.filter((e) => e.source === selectedNode.id || e.target === selectedNode.id);
+  }, [graph, graphEdges, selectedNode]);
 
   return (
     <div className="space-y-4">
@@ -158,13 +161,13 @@ export function TopologyView() {
       {error && <ErrorNotice message={VIEW_ERRORS.TOPOLOGY_LOAD_FAILED} detail={error} onRetry={() => void load()} />}
       {loading && !graph && <LoadingRows rows={6} />}
 
-      {graph && graph.nodes.length === 0 && (
+      {graph && graphNodes.length === 0 && (
         <EmptyNotice title="No topology nodes" description="No resources were observed in the selected scope." />
       )}
 
-      {graph && graph.nodes.length > 0 && mode === "table" && <TopologyTableView graph={graph} />}
+      {graph && graphNodes.length > 0 && mode === "table" && <TopologyTableView graph={graph} />}
 
-      {graph && graph.nodes.length > 0 && mode === "graph" && (
+      {graph && graphNodes.length > 0 && mode === "graph" && (
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
           <div className="lg:col-span-3 h-[560px] rounded border bg-[var(--bg-surface)] overflow-hidden">
             <ReactFlow
@@ -172,7 +175,7 @@ export function TopologyView() {
               edges={flowEdges}
               fitView
               onNodeClick={(_, node) => {
-                const found = graph.nodes.find((n) => n.id === node.id) ?? null;
+                const found = graphNodes.find((n) => n.id === node.id) ?? null;
                 setSelectedNode(found);
               }}
             >

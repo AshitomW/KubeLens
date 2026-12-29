@@ -35,6 +35,12 @@ func (s *Server) handleListClusters(w http.ResponseWriter, _ *http.Request) {
 		}
 	}
 
+	if contexts == nil {
+		contexts = []kubernetes.ContextInfo{}
+	}
+	if namespaces == nil {
+		namespaces = []string{}
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"activeContext":  current,
 		"activeCluster":  activeCluster,

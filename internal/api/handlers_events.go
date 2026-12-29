@@ -74,6 +74,9 @@ func (s *Server) handleListEvents(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	if items == nil {
+		items = []diagnostic.EventInfo{}
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"items":     items,
 		"retention": meta,
